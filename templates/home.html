@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sweet Shop - Home{% endblock %}
+
+{% block content %}
+<div class="row align-items-center py-5">
+    <div class="col-md-6">
+        <h1 class="display-4 fw-bold text-primary">Welcome to Sweet Shop!</h1>
+        <p class="lead">Discover the most delicious sweets and candies in town. From chocolates to pastries, we have something for every sweet tooth!</p>
+        {% if not user.is_authenticated %}
+            <div class="mt-4">
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-user-plus"></i> Join Now
+                </a>
+                <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            </div>
+        {% else %}
+            <div class="mt-4">
+                <a href="{% url 'sweet_list' %}" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-store"></i> Start Shopping
+                </a>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+             alt="Sweet Shop" class="img-fluid rounded shadow-lg">
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-12">
+        <h2 class="text-center mb-4">Featured Sweets</h2>
+        <div class="row">
+            {% for sweet in featured_sweets %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    {% if sweet.image %}
+                        <img src="{{ sweet.image.url }}" class="card-img-top" alt="{{ sweet.name }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <img src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             class="card-img-top" alt="{{ sweet.name }}" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ sweet.name }}</h5>
+                        <p class="card-text">{{ sweet.description|truncatewords:15 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="h5 text-success">${{ sweet.price }}</span>
+                            <span class="badge bg-{% if sweet.is_available %}success{% else %}danger{% endif %}">
+                                {% if sweet.is_available %}{{ sweet.quantity }} in stock{% else %}Out of stock{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{% url 'sweet_detail' sweet.pk %}" class="btn btn-outline-primary w-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-md-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle fa-2x mb-3"></i>
+                    <h4>No sweets available yet</h4>
+                    <p>Check back soon for delicious treats!</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-history me-2"></i> Purchase History
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if purchases %}
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Summary:</strong> {{ total_items }} items purchased, Total: ${{ total_amount|floatformat:2 }}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <form method="get" class="d-flex">
+                    <input type="text" name="search" class="form-control me-2" 
+                           placeholder="Search purchases..." value="{{ request.GET.search }}">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Order #</th>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for purchase in purchases %}
+                    <tr>
+                        <td>{{ purchase.purchased_at|date:"M d, Y" }}</td>
+                        <td>#{{ purchase.id|stringformat:"06d" }}</td>
+                        <td>
+                            <a href="{% url 'sweet_detail' purchase.sweet.pk %}">
+                                {{ purchase.sweet.name }}
+                            </a>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">
+                                {{ purchase.sweet.get_category_display_name }}
+                            </span>
+                        </td>
+                        <td>{{ purchase.quantity }}</td>
+                        <td>${{ purchase.sweet.price }}</td>
+                        <td class="fw-bold text-success">${{ purchase.total_price }}</td>
+                        <td>
+                            <a href="{% url 'sweet_detail' purchase.sweet.pk %}" 
+                               class="btn btn-sm btn-outline-primary" title="View Item">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% if purchase.sweet.is_available %}
+                            <a href="{% url 'sweet_purchase' purchase.sweet.pk %}" 
+                               class="btn btn-sm btn-success" title="Buy Again">
+                                <i class="fas fa-redo"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if purchases.has_other_pages %}
+        <nav aria-label="Purchase history pagination">
+            <ul class="pagination justify-content-center mt-4">
+                {% if purchases.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">&laquo; First</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ purchases.previous_page_number }}">Previous</a>
+                    </li>
+                {% endif %}
+
+                {% for num in purchases.paginator.page_range %}
+                    {% if purchases.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% elif num > purchases.number|add:'-3' and num < purchases.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if purchases.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ purchases.next_page_number }}">Next</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ purchases.paginator.num_pages }}">Last &raquo;</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+            <h4>No purchases yet</h4>
+            <p class="text-muted mb-4">You haven't made any purchases yet.</p>
+            <a href="{% url 'sweet_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-store me-2"></i> Browse Sweets
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>

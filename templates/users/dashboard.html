@@ -1,0 +1,635 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Sweet Shop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    .stat-icon {
+        font-size: 2.5rem;
+        opacity: 0.8;
+    }
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        margin: 0.5rem 0;
+    }
+    .stat-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .card-primary { border-left: 4px solid #007bff; }
+    .card-success { border-left: 4px solid #28a745; }
+    .card-warning { border-left: 4px solid #ffc107; }
+    .card-danger { border-left: 4px solid #dc3545; }
+    .card-info { border-left: 4px solid #17a2b8; }
+    .card-purple { border-left: 4px solid #6f42c1; }
+    
+    .progress-sm {
+        height: 6px;
+    }
+    .badge-vip {
+        background: linear-gradient(45deg, #FFD700, #FFA500);
+        color: #333;
+        font-weight: bold;
+    }
+    .quick-action-btn {
+        padding: 1rem;
+        border-radius: 10px;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+    .quick-action-btn:hover {
+        transform: scale(1.05);
+        border-color: #007bff;
+        background-color: rgba(0,123,255,0.1);
+    }
+    .quick-action-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+    .featured-sweet-img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="dashboard-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 mb-2">
+                    <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                </h1>
+                <p class="lead mb-0">
+                    Welcome back, <strong>{{ user.get_full_name|default:user.username }}</strong>!
+                    {% if user.is_vip %}
+                        <span class="badge badge-vip ms-2">VIP</span>
+                    {% endif %}
+                    {% if is_admin %}
+                        <span class="badge bg-danger ms-2">Admin</span>
+                    {% endif %}
+                </p>
+                <p class="mb-0">
+                    <i class="fas fa-calendar-alt me-1"></i> {{ today|date:"F d, Y" }}
+                </p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="btn-group">
+                    <a href="{% url 'profile' %}" class="btn btn-outline-light me-2">
+                        <i class="fas fa-user-circle me-1"></i> My Profile
+                    </a>
+                    <a href="{% url 'sweet_list' %}" class="btn btn-light">
+                        <i class="fas fa-store me-1"></i> Shop Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bolt me-2"></i> Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2 col-6 mb-3">
+                            <a href="{% url 'sweet_list' %}" class="quick-action-btn d-block text-decoration-none">
+                                <div class="quick-action-icon text-primary">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <span class="d-block">Shop</span>
+                            </a>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <a href="{% url 'profile' %}" class="quick-action-btn d-block text-decoration-none">
+                                <div class="quick-action-icon text-success">
+                                    <i class="fas fa-user-edit"></i>
+                                </div>
+                                <span class="d-block">Profile</span>
+                            </a>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <a href="{% url 'purchase_history' %}" class="quick-action-btn d-block text-decoration-none">
+                                <div class="quick-action-icon text-warning">
+                                    <i class="fas fa-history"></i>
+                                </div>
+                                <span class="d-block">History</span>
+                            </a>
+                        </div>
+                        {% if is_admin %}
+                        <div class="col-md-2 col-6 mb-3">
+                            <a href="{% url 'sweet_create' %}" class="quick-action-btn d-block text-decoration-none">
+                                <div class="quick-action-icon text-danger">
+                                    <i class="fas fa-plus-circle"></i>
+                                </div>
+                                <span class="d-block">Add Sweet</span>
+                            </a>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <a href="/admin/" class="quick-action-btn d-block text-decoration-none" target="_blank">
+                                <div class="quick-action-icon text-info">
+                                    <i class="fas fa-cog"></i>
+                                </div>
+                                <span class="d-block">Admin Panel</span>
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h4 class="mb-3">
+                <i class="fas fa-user-circle me-2"></i> My Statistics
+            </h4>
+        </div>
+        
+        <!-- Total Purchases -->
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card card-primary h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-value text-primary">{{ user_stats.total_purchases }}</div>
+                            <div class="stat-label">Total Purchases</div>
+                        </div>
+                        <div class="stat-icon text-primary">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i> {{ user_stats.monthly_purchases }} this month
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Total Spent -->
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card card-success h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-value text-success">${{ user_stats.total_spent|floatformat:2 }}</div>
+                            <div class="stat-label">Total Spent</div>
+                        </div>
+                        <div class="stat-icon text-success">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i> ${{ user_stats.monthly_spent|floatformat:2 }} this month
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Loyalty Points -->
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card card-warning h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-value text-warning">{{ user_stats.loyalty_points }}</div>
+                            <div class="stat-label">Loyalty Points</div>
+                        </div>
+                        <div class="stat-icon text-warning">
+                            <i class="fas fa-gem"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-crown me-1"></i> 
+                            {% if user.is_vip %}
+                                VIP Member
+                            {% else %}
+                                {% with remaining=1000 %}
+                                    {% if user_stats.loyalty_points < 1000 %}
+                                        {{ 1000|add:"-1"|add:"0" }} to VIP
+                                    {% else %}
+                                        Eligible for VIP
+                                    {% endif %}
+                                {% endwith %}
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Favorite Category -->
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card card-info h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-value text-info">
+                                {% if user_stats.favorite_category %}
+                                    {{ user_stats.favorite_category.sweet__category|title }}
+                                {% else %}
+                                    None
+                                {% endif %}
+                            </div>
+                            <div class="stat-label">Favorite Category</div>
+                        </div>
+                        <div class="stat-icon text-info">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-star me-1"></i> Most purchased
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Statistics Section (Only for Admins) -->
+    {% if is_admin %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h4 class="mb-3">
+                <i class="fas fa-chart-line me-2"></i> Business Overview
+            </h4>
+        </div>
+        
+        <!-- Total Sales -->
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card card-danger h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-value text-danger">${{ admin_stats.total_sales|floatformat:2 }}</div>
+                            <div class="stat-label">Total Sales</div>
+                        </div>
+                        <div class="stat-icon text-danger">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">This Month</small>
+                            <small class="text-success">${{ admin_stats.monthly_sales|floatformat:2 }}</small>
+                        </div>
+                        <div class="progress progress-sm mt-1">
+                            {% if admin_stats.total_sales > 0 %}
+                                {% widthratio admin_stats.monthly_sales admin_stats.total_sales 100 as percentage %}
+                                <div class="progress-bar bg-danger" style="width: {{ percentage }}%"></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Total Sweets -->
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card card-success h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-value text-success">{{ admin_stats.total_sweets }}</div>
+                            <div class="stat-label">Total Sweets</div>
+                        </div>
+                        <div class="stat-icon text-success">
+                            <i class="fas fa-cookie-bite"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">Low Stock</small>
+                            <small class="text-warning">{{ admin_stats.low_stock_sweets }}</small>
+                        </div>
+                        <div class="progress progress-sm mt-1">
+                            {% if admin_stats.total_sweets > 0 %}
+                                {% widthratio admin_stats.low_stock_sweets admin_stats.total_sweets 100 as percentage %}
+                                <div class="progress-bar bg-warning" style="width: {{ percentage }}%"></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Out of Stock -->
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card card-warning h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-value text-warning">{{ admin_stats.out_of_stock_sweets }}</div>
+                            <div class="stat-label">Out of Stock</div>
+                        </div>
+                        <div class="stat-icon text-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">Restock Needed</small>
+                            <small class="text-danger">{{ admin_stats.out_of_stock_sweets }}</small>
+                        </div>
+                        <div class="progress progress-sm mt-1">
+                            {% if admin_stats.total_sweets > 0 %}
+                                {% widthratio admin_stats.out_of_stock_sweets admin_stats.total_sweets 100 as percentage %}
+                                <div class="progress-bar bg-danger" style="width: {{ percentage }}%"></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Total Customers -->
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card card-purple h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-value text-purple">{{ admin_stats.user_stats|length }}</div>
+                            <div class="stat-label">Top Customers</div>
+                        </div>
+                        <div class="stat-icon text-purple">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-trophy me-1"></i> Based on spending
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Two Column Layout -->
+    <div class="row">
+        <!-- Left Column: Recent Purchases -->
+        <div class="col-lg-8 mb-4">
+            <!-- Recent Purchases -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-history me-2"></i> Recent Purchases
+                    </h5>
+                    <a href="{% url 'purchase_history' %}" class="btn btn-sm btn-outline-primary">
+                        View All <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if user_stats.recent_purchases %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Sweet</th>
+                                    <th>Category</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for purchase in user_stats.recent_purchases %}
+                                <tr>
+                                    <td>{{ purchase.purchased_at|date:"M d" }}</td>
+                                    <td>
+                                        <a href="{% url 'sweet_detail' purchase.sweet.pk %}" class="text-decoration-none">
+                                            {{ purchase.sweet.name }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            {{ purchase.sweet.get_category_display_name }}
+                                        </span>
+                                    </td>
+                                    <td>{{ purchase.quantity }}</td>
+                                    <td class="fw-bold text-success">${{ purchase.total_price }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No purchases yet.</p>
+                        <a href="{% url 'sweet_list' %}" class="btn btn-primary">
+                            <i class="fas fa-store me-1"></i> Start Shopping
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Admin Section: Top Selling Sweets -->
+            {% if is_admin and admin_stats.top_selling_sweets %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2"></i> Top Selling Sweets
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Sweet</th>
+                                    <th>Category</th>
+                                    <th>Quantity Sold</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sweet in admin_stats.top_selling_sweets %}
+                                <tr>
+                                    <td>{{ sweet.sweet__name }}</td>
+                                    <td>
+                                        <span class="badge bg-info">
+                                            {{ sweet.sweet__category|title }}
+                                        </span>
+                                    </td>
+                                    <td>{{ sweet.total_quantity }}</td>
+                                    <td class="fw-bold">${{ sweet.total_revenue|floatformat:2 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column: Featured Sweets & Quick Stats -->
+        <div class="col-lg-4 mb-4">
+            <!-- Featured Sweets -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-star me-2"></i> Featured Sweets
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for sweet in sweet_stats.featured_sweets %}
+                    <div class="d-flex mb-3 pb-3 border-bottom">
+                        {% if sweet.image %}
+                            <img src="{{ sweet.image.url }}" class="rounded me-3 featured-sweet-img">
+                        {% else %}
+                            <div class="rounded me-3 bg-light d-flex align-items-center justify-content-center featured-sweet-img">
+                                <i class="fas fa-cookie text-muted"></i>
+                            </div>
+                        {% endif %}
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ sweet.name }}</h6>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-success fw-bold">${{ sweet.price }}</span>
+                                <span class="badge {% if sweet.is_available %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ sweet.quantity }} left
+                                </span>
+                            </div>
+                            <a href="{% url 'sweet_detail' sweet.pk %}" class="btn btn-sm btn-outline-primary mt-2 w-100">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center">No featured sweets available.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-bar me-2"></i> Quick Stats
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Available Sweets
+                            <span class="badge bg-primary rounded-pill">{{ sweet_stats.available_sweets }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Your Purchases
+                            <span class="badge bg-success rounded-pill">{{ user_stats.total_purchases }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Loyalty Points
+                            <span class="badge bg-warning rounded-pill">{{ user_stats.loyalty_points }}</span>
+                        </li>
+                        {% if is_admin %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Monthly Sales
+                            <span class="badge bg-info rounded-pill">${{ admin_stats.monthly_sales|floatformat:2 }}</span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Quick Tips -->
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-lightbulb me-2"></i> Quick Tips
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-2">
+                        <i class="fas fa-coins me-2"></i>
+                        <strong>Earn Points:</strong> Every purchase earns loyalty points
+                    </div>
+                    <div class="alert alert-success mb-2">
+                        <i class="fas fa-bell me-2"></i>
+                        <strong>Notifications:</strong> Enable in profile settings
+                    </div>
+                    <div class="alert alert-warning mb-0">
+                        <i class="fas fa-truck me-2"></i>
+                        <strong>Free Shipping:</strong> On orders over $50
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Dashboard JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+        
+        // Animate stat cards on scroll
+        const statCards = document.querySelectorAll('.stat-card');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        statCards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    });
+</script>
+{% endblock %}

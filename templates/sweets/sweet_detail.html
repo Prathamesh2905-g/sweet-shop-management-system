@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ sweet.name }} - Sweet Shop{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        {% if sweet.image %}
+            <img src="{{ sweet.image.url }}" class="img-fluid rounded shadow" alt="{{ sweet.name }}">
+        {% else %}
+            <img src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                 class="img-fluid rounded shadow" alt="{{ sweet.name }}">
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h1 class="card-title">{{ sweet.name }}</h1>
+                <span class="badge bg-warning">{{ sweet.get_category_display_name }}</span>
+                <hr>
+                
+                <p class="card-text">{{ sweet.description }}</p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h4 class="price-tag">${{ sweet.price }}</h4>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <span class="badge {% if sweet.is_available %}bg-success{% else %}bg-danger{% endif %} p-3 fs-6">
+                            {% if sweet.is_available %}
+                                <i class="fas fa-check-circle"></i> {{ sweet.quantity }} in stock
+                            {% else %}
+                                <i class="fas fa-times-circle"></i> Out of stock
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    {% if sweet.is_available %}
+                        <form method="post" action="{% url 'sweet_purchase' sweet.pk %}" class="row g-3">
+                            {% csrf_token %}
+                            <div class="col-md-4">
+                                <label for="quantity" class="form-label">Quantity</label>
+                                <input type="number" class="form-control" id="quantity" name="quantity" 
+                                       value="1" min="1" max="{{ sweet.quantity }}">
+                            </div>
+                            <div class="col-md-8 d-flex align-items-end">
+                                <button type="submit" class="btn btn-success btn-lg w-100">
+                                    <i class="fas fa-shopping-cart"></i> Purchase Now
+                                </button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> This sweet is currently out of stock.
+                        </div>
+                    {% endif %}
+                </div>
+                
+                {% if user.is_superuser or user.is_admin %}
+                <hr>
+                <div class="btn-group w-100" role="group">
+                    <a href="{% url 'sweet_update' sweet.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="{% url 'sweet_restock' sweet.pk %}" class="btn btn-info">
+                        <i class="fas fa-boxes"></i> Restock
+                    </a>
+                    <a href="{% url 'sweet_delete' sweet.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Information -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Additional Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><strong>Category:</strong> {{ sweet.get_category_display_name }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Added On:</strong> {{ sweet.created_at|date:"M d, Y" }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Last Updated:</strong> {{ sweet.updated_at|date:"M d, Y" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Back to List -->
+<div class="mt-4">
+    <a href="{% url 'sweet_list' %}" class="btn btn-outline-primary">
+        <i class="fas fa-arrow-left"></i> Back to All Sweets
+    </a>
+</div>
+{% endblock %}

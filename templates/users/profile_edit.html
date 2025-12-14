@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}Edit Profile - Sweet Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit me-2"></i> Edit Profile
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Profile Picture -->
+                            <div class="col-md-4 text-center mb-4">
+                                <div class="profile-picture-container">
+                                    {% if user.profile_picture %}
+                                        <img id="profilePreview" src="{{ user.profile_picture.url }}" 
+                                             class="img-thumbnail mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                                    {% else %}
+                                        <img id="profilePreview" src="https://ui-avatars.com/api/?name={{ user.get_full_name|urlencode }}&background=random&size=150&rounded=true" 
+                                             class="img-thumbnail mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                                    {% endif %}
+                                    <div class="form-group">
+                                        <label for="id_profile_picture" class="form-label">Profile Picture</label>
+                                        <input type="file" name="profile_picture" class="form-control" 
+                                               id="id_profile_picture" accept="image/*" 
+                                               onchange="previewImage(this)">
+                                        <div class="form-text">
+                                            Upload a profile picture (JPG, PNG, max 2MB)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Personal Information -->
+                            <div class="col-md-8">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-user me-2"></i> Personal Information
+                                </h5>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.first_name|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.last_name|as_crispy_field }}
+                                    </div>
+                                </div>
+                                
+                                {{ form.email|as_crispy_field }}
+                                {{ form.phone|as_crispy_field }}
+                                {{ form.birth_date|as_crispy_field }}
+                                
+                                <h5 class="mb-3 mt-4">
+                                    <i class="fas fa-map-marker-alt me-2"></i> Address Information
+                                </h5>
+                                
+                                {{ form.address|as_crispy_field }}
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.city|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.state|as_crispy_field }}
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.zip_code|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.country|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Biography -->
+                        <div class="mt-4">
+                            <h5 class="mb-3">
+                                <i class="fas fa-book-open me-2"></i> About Me
+                            </h5>
+                            {{ form.bio|as_crispy_field }}
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'profile' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('profilePreview').src = e.target.result;
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // Form validation
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            if (!form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+    });
+</script>
+{% endblock %}

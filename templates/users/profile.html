@@ -1,0 +1,540 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}My Profile - Sweet Shop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+    }
+    .profile-picture {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid white;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .stat-card {
+        transition: transform 0.3s;
+        border: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .stat-icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+    .nav-tabs .nav-link.active {
+        background-color: #f8f9fa;
+        border-bottom-color: #f8f9fa;
+    }
+    .badge-vip {
+        background: linear-gradient(45deg, #FFD700, #FFA500);
+        color: #333;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Profile Header -->
+<div class="profile-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-3 text-center">
+                {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" class="profile-picture" alt="{{ user.get_full_name }}">
+                {% else %}
+                    <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|urlencode }}&background=random&size=150&rounded=true" 
+                         class="profile-picture" alt="{{ user.get_full_name }}">
+                {% endif %}
+            </div>
+            <div class="col-md-9">
+                <h1 class="display-5">{{ user.get_full_name|default:user.username }}</h1>
+                <p class="lead mb-2">{{ user.email }}</p>
+                <div class="d-flex gap-2 mb-3">
+                    {% if user.is_vip %}
+                        <span class="badge badge-vip px-3 py-2">
+                            <i class="fas fa-crown me-1"></i> VIP Member
+                        </span>
+                    {% endif %}
+                    {% if user.is_admin %}
+                        <span class="badge bg-danger px-3 py-2">
+                            <i class="fas fa-shield-alt me-1"></i> Admin
+                        </span>
+                    {% endif %}
+                    <span class="badge bg-primary px-3 py-2">
+                        <i class="fas fa-gem me-1"></i> {{ user.loyalty_points }} Points
+                    </span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'profile_edit' %}" class="btn btn-light">
+                        <i class="fas fa-edit me-1"></i> Edit Profile
+                    </a>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-light">
+                        <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-tabs mb-4" id="profileTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab == 'profile' %}active{% endif %}" 
+                    id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button">
+                <i class="fas fa-user me-1"></i> Profile
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab == 'purchases' %}active{% endif %}" 
+                    id="purchases-tab" data-bs-toggle="tab" data-bs-target="#purchases" type="button">
+                <i class="fas fa-shopping-cart me-1"></i> Purchase History
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button">
+                <i class="fas fa-lock me-1"></i> Security
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab == 'settings' %}active{% endif %}" 
+                    id="settings-tab" data-bs-toggle="tab" data-bs-target="#settings" type="button">
+                <i class="fas fa-cog me-1"></i> Settings
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="profileTabContent">
+        
+        <!-- Profile Tab -->
+        <div class="tab-pane fade {% if active_tab == 'profile' %}show active{% endif %}" 
+             id="profile" role="tabpanel">
+            <div class="row">
+                <!-- Statistics Cards -->
+                <div class="col-md-12 mb-4">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card text-center">
+                                <div class="card-body">
+                                    <div class="stat-icon text-primary">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </div>
+                                    <h3 class="card-title">{{ total_purchases }}</h3>
+                                    <p class="card-text text-muted">Total Purchases</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card text-center">
+                                <div class="card-body">
+                                    <div class="stat-icon text-success">
+                                        <i class="fas fa-dollar-sign"></i>
+                                    </div>
+                                    <h3 class="card-title">${{ total_spent|floatformat:2 }}</h3>
+                                    <p class="card-text text-muted">Total Spent</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card text-center">
+                                <div class="card-body">
+                                    <div class="stat-icon text-warning">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </div>
+                                    <h3 class="card-title">{{ monthly_purchases }}</h3>
+                                    <p class="card-text text-muted">This Month</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card text-center">
+                                <div class="card-body">
+                                    <div class="stat-icon text-info">
+                                        <i class="fas fa-heart"></i>
+                                    </div>
+                                    <h3 class="card-title">
+                                        {% if favorite_category %}
+                                            {{ favorite_category.sweet__category|title }}
+                                        {% else %}
+                                            None
+                                        {% endif %}
+                                    </h3>
+                                    <p class="card-text text-muted">Favorite Category</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Details -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-info-circle me-2"></i> Personal Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="40%">Full Name:</th>
+                                    <td>{{ user.get_full_name|default:"Not set" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Email:</th>
+                                    <td>{{ user.email }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Phone:</th>
+                                    <td>{{ user.phone|default:"Not set" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Birth Date:</th>
+                                    <td>
+                                        {% if user.birth_date %}
+                                            {{ user.birth_date }} (Age: {{ user.get_age }})
+                                        {% else %}
+                                            Not set
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Member Since:</th>
+                                    <td>{{ user.date_joined|date:"F d, Y" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Address Information -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-map-marker-alt me-2"></i> Address Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if user.address %}
+                                <p class="mb-2">
+                                    <strong>Address:</strong><br>
+                                    {{ user.get_full_address }}
+                                </p>
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th width="40%">City:</th>
+                                        <td>{{ user.city|default:"Not set" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>State:</th>
+                                        <td>{{ user.state|default:"Not set" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Zip Code:</th>
+                                        <td>{{ user.zip_code|default:"Not set" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Country:</th>
+                                        <td>{{ user.country|default:"Not set" }}</td>
+                                    </tr>
+                                </table>
+                            {% else %}
+                                <p class="text-muted">No address information available.</p>
+                                <a href="{% url 'profile_edit' %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-plus me-1"></i> Add Address
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Biography -->
+                {% if user.bio %}
+                <div class="col-md-12 mt-3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-book-open me-2"></i> About Me
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-0">{{ user.bio|linebreaks }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Recent Purchases -->
+                <div class="col-md-12 mt-3">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-history me-2"></i> Recent Purchases
+                            </h5>
+                            <a href="{% url 'purchase_history' %}" class="btn btn-sm btn-outline-primary">
+                                View All <i class="fas fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_purchases %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Sweet</th>
+                                            <th>Quantity</th>
+                                            <th>Price</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for purchase in recent_purchases %}
+                                        <tr>
+                                            <td>{{ purchase.purchased_at|date:"M d, Y" }}</td>
+                                            <td>
+                                                <a href="{% url 'sweet_detail' purchase.sweet.pk %}">
+                                                    {{ purchase.sweet.name }}
+                                                </a>
+                                            </td>
+                                            <td>{{ purchase.quantity }}</td>
+                                            <td>${{ purchase.sweet.price }}</td>
+                                            <td class="fw-bold">${{ purchase.total_price }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted text-center">No purchases yet.</p>
+                            <div class="text-center">
+                                <a href="{% url 'sweet_list' %}" class="btn btn-primary">
+                                    <i class="fas fa-store me-1"></i> Start Shopping
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Purchase History Tab -->
+        <div class="tab-pane fade {% if active_tab == 'purchases' %}show active{% endif %}" 
+             id="purchases" role="tabpanel">
+            {% include 'users/purchase_history.html' %}
+        </div>
+
+        <!-- Security Tab -->
+        <div class="tab-pane fade" id="security" role="tabpanel">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-lock me-2"></i> Change Password
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'password_change' %}">
+                                {% csrf_token %}
+                                {{ password_form|crispy }}
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-key me-1"></i> Change Password
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div class="tab-pane fade {% if active_tab == 'settings' %}show active{% endif %}" 
+             id="settings" role="tabpanel">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-cog me-2"></i> Account Settings
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'account_settings' %}">
+                                {% csrf_token %}
+                                <div class="mb-4">
+                                    <h6 class="mb-3">
+                                        <i class="fas fa-bell me-2"></i> Notification Preferences
+                                    </h6>
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                        <label class="form-check-label" for="emailNotifications">
+                                            Email Notifications
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" id="newsletter" name="newsletter" checked>
+                                        <label class="form-check-label" for="newsletter">
+                                            Newsletter Subscription
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="promotional" checked>
+                                        <label class="form-check-label" for="promotional">
+                                            Promotional Offers
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <h6 class="mb-3">
+                                        <i class="fas fa-eye me-2"></i> Privacy Settings
+                                    </h6>
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" id="profilePublic" checked>
+                                        <label class="form-check-label" for="profilePublic">
+                                            Make Profile Public
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="purchaseHistory" checked>
+                                        <label class="form-check-label" for="purchaseHistory">
+                                            Show Purchase History
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i> Save Settings
+                                    </button>
+                                </div>
+                            </form>
+
+                            <hr class="my-4">
+
+                            <div class="text-center">
+                                <h6 class="mb-3 text-danger">
+                                    <i class="fas fa-exclamation-triangle me-2"></i> Danger Zone
+                                </h6>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
+                                        <i class="fas fa-trash me-1"></i> Delete Account
+                                    </button>
+                                    <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#deactivateModal">
+                                        <i class="fas fa-ban me-1"></i> Deactivate Account
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Account Modal -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Delete Account
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>Warning:</strong> This action cannot be undone. All your data including purchases, preferences, and account information will be permanently deleted.
+                </p>
+                <p>Are you sure you want to delete your account?</p>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="confirmDelete">
+                    <label class="form-check-label" for="confirmDelete">
+                        I understand that this action is irreversible
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="deleteAccountBtn" disabled>
+                    <i class="fas fa-trash me-1"></i> Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Deactivate Account Modal -->
+<div class="modal fade" id="deactivateModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-warning">
+                    <i class="fas fa-ban me-2"></i> Deactivate Account
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Your account will be deactivated but not deleted. You can reactivate it anytime by logging in.</p>
+                <p>Are you sure you want to deactivate your account?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-warning">
+                    <i class="fas fa-ban me-1"></i> Deactivate
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Enable delete button only when checkbox is checked
+    document.getElementById('confirmDelete').addEventListener('change', function() {
+        document.getElementById('deleteAccountBtn').disabled = !this.checked;
+    });
+
+    // Tab switching
+    document.addEventListener('DOMContentLoaded', function() {
+        const hash = window.location.hash;
+        if (hash) {
+            const tab = new bootstrap.Tab(document.querySelector(`[data-bs-target="${hash}"]`));
+            tab.show();
+        }
+    });
+
+    // Form validation
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            if (!this.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            this.classList.add('was-validated');
+        });
+    });
+</script>
+{% endblock %}

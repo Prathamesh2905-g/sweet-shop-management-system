@@ -1,0 +1,241 @@
+/* Custom CSS for Sweet Shop */
+
+/* Sweet card animations */
+.sweet-card {
+    transition: all 0.3s ease;
+}
+
+.sweet-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+/* Price tag styling */
+.price-tag {
+    font-family: 'Arial', sans-serif;
+    color: #28a745;
+    font-weight: bold;
+}
+
+/* Category badges */
+.category-badge {
+    font-size: 0.8rem;
+    padding: 0.25rem 0.5rem;
+}
+
+/* Stock indicator */
+.stock-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+}
+
+.stock-in {
+    background-color: #28a745;
+}
+
+.stock-out {
+    background-color: #dc3545;
+}
+
+/* Sweet image container */
+.sweet-img-container {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px 8px 0 0;
+}
+
+.sweet-img-container img {
+    transition: transform 0.3s ease;
+}
+
+.sweet-card:hover .sweet-img-container img {
+    transform: scale(1.05);
+}
+
+/* Form styling */
+.form-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 2rem;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Dashboard stats */
+.stat-card {
+    border-left: 4px solid;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+}
+
+.stat-card.primary {
+    border-left-color: #007bff;
+}
+
+.stat-card.success {
+    border-left-color: #28a745;
+}
+
+.stat-card.warning {
+    border-left-color: #ffc107;
+}
+
+.stat-card.danger {
+    border-left-color: #dc3545;
+}
+
+/* Navbar customization */
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.navbar-brand i {
+    margin-right: 8px;
+}
+
+/* Button customizations */
+.btn-sweet {
+    padding: 0.5rem 1.5rem;
+    font-weight: 600;
+    border-radius: 25px;
+    transition: all 0.3s ease;
+}
+
+.btn-sweet-primary {
+    background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+    border: none;
+    color: white;
+}
+
+.btn-sweet-primary:hover {
+    background: linear-gradient(45deg, #ff5252, #ff7b7b);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255,107,107,0.3);
+}
+
+/* Alert customizations */
+.alert-sweet {
+    border: none;
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+}
+
+/* Table customizations */
+.table-sweets {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+.table-sweets thead {
+    background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+    color: white;
+}
+
+/* Card customizations */
+.card-sweet {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.card-sweet-header {
+    background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-bottom: none;
+}
+
+/* Footer styling */
+.footer {
+    background: #2d3436;
+    color: white;
+    padding: 3rem 0;
+    margin-top: 3rem;
+}
+
+.footer a {
+    color: #74b9ff;
+    text-decoration: none;
+}
+
+.footer a:hover {
+    color: #0984e3;
+    text-decoration: underline;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .sweet-img-container {
+        height: 200px;
+    }
+    
+    .form-container {
+        padding: 1rem;
+    }
+    
+    .stat-card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Animation for alerts */
+@keyframes slideIn {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.alert {
+    animation: slideIn 0.3s ease;
+}
+
+/* Sweet category colors */
+.category-chocolate {
+    background-color: #8B4513;
+    color: white;
+}
+
+.category-candy {
+    background-color: #FF69B4;
+    color: white;
+}
+
+.category-gum {
+    background-color: #32CD32;
+    color: white;
+}
+
+.category-pastry {
+    background-color: #FFA500;
+    color: white;
+}
+
+.category-cake {
+    background-color: #FFD700;
+    color: #333;
+}
+
+.category-cookie {
+    background-color: #D2691E;
+    color: white;
+}
+
+.category-other {
+    background-color: #6c757d;
+    color: white;
+}
